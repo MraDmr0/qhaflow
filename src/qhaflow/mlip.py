@@ -169,7 +169,7 @@ def run_task(d: Path, calc) -> dict:
         converged = bool(res) if isinstance(res, (bool, np.bool_)) else _max_force(atoms) <= fmax
 
     energy = float(atoms.get_potential_energy())
-    forces = atoms.get_forces()
+    forces = atoms.get_forces(apply_constraint=False)
     try:
         err = calc.get_forces_uncertainty(atoms)
         if err > fmax:
