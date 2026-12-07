@@ -103,9 +103,9 @@ def calculator_from_spec(spec: dict):
 # --------------------------------------------------------------------------- #
 def _apply_constraints(atoms):
     from ase.constraints import FixCartesian
-    from ase.constraints import FixSymmetry
+    
 
-    atoms.set_constraint(FixSymmetry(atoms))
+    
     ifpos = atoms.arrays.get("qe_ifpos")
     if ifpos is None or np.all(ifpos == 1):
         return
@@ -152,8 +152,10 @@ def run_task(d: Path, calc) -> dict:
 
     steps, converged = 0, True
     if calc_type in ("relax", "vc-relax"):
+        from ase.constraints import FixSymmetry
         from ase.io.trajectory import Trajectory
 
+        atoms.set_constraint(FixSymmetry(atoms))
         fmax = float(task.get("fmax", 1e-3))
         max_steps = int(task.get("max_steps", 2000))
         obj = atoms
@@ -169,7 +171,7 @@ def run_task(d: Path, calc) -> dict:
         converged = bool(res) if isinstance(res, (bool, np.bool_)) else _max_force(atoms) <= fmax
 
     energy = float(atoms.get_potential_energy())
-    forces = atoms.get_forces()
+    forces = atoms.get_forces(apply_constraint=False)
     try:
         err = calc.get_forces_uncertainty(atoms)
         if err > fmax:
