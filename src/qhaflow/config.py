@@ -140,6 +140,10 @@ class RelaxSettings:
     max_steps: int = 2000             # per job; an unconverged relax restarts from relax.traj
     optimizer: str = "BFGS"           # any ase.optimize class: BFGS, LBFGS, FIRE, ...
     pressure_GPa: float = 0.0         # target pressure of the vc-relax
+    # cell degrees of freedom of the vc-relax, as pw.x &CELL cell_dofree (all, volume,
+    # xyz, x, y, z, xy, xz, yz, 2Dxy); None = the value of the QE input (with the
+    # vc_relax overrides), 'all' if it has none
+    cell_dofree: str | None = None
 
 
 @dataclass

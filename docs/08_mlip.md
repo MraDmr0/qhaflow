@@ -35,6 +35,7 @@ calculators:
       max_steps: 2000
       optimizer: BFGS               # any ase.optimize class
       pressure_GPa: 0.0             # target pressure of the vc-relax
+      # cell_dofree: xyz            # as pw.x &CELL; default: the value in the QE input
 
 stage_calculators:
   default: pet                      # every stage with the MLIP...
@@ -146,3 +147,16 @@ With an ASE calculator in the `ensemble` stage, there is no pw.x and therefore n
 - **Phonons and QHA are demanding.** They depend on second derivatives and on small free-energy differences between volumes. Compare the Γ frequencies of the model with DFT at one volume before trusting the QHA.
 - **Mixed setups.** If structures and phonons come from the MLIP and the ensemble from DFT, the equilibrium geometry is the model's, not the DFT minimum. A DFT SCF at the equilibrium structure with small residual forces is a quick consistency check.
 - **Precision.** For phonons, run the model in double precision when it offers the option (e.g. `default_dtype: float64` in MACE); finite displacements of 0.01 Å are sensitive to numerical noise in the forces.
+
+### Cell degrees of freedom of the vc-relax
+
+The ASE vc-relax keeps the space group of the starting structure
+(`FixSymmetry`) and restricts the cell like pw.x: `cell_dofree` is taken from
+`relax.cell_dofree`, else from `&CELL` of the QE input (with the `vc_relax`
+overrides), else `all`. Supported values: `all`, `volume` (isotropic),
+`xyz`, `x`, `y`, `z`, `xy`, `xz`, `yz`, `2Dxy`.
+
+With a point defect the space group is lower than the host's: an NV⁻ centre
+in a cubic diamond supercell is R3m, which allows a shear along [111], so
+with `all` the cubic cell relaxes to a rhombohedral one. Use `xyz` or
+`volume` to keep it cubic.

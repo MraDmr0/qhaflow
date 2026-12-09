@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .qe import pwoutput
-from .qe.pwinput import write_pw_input
+from .qe.pwinput import fortran_to_str, write_pw_input
 
 DONE = ".qhaflow_done"
 QE_FILES = ("pw.in", "pw.out", "run.sh")
@@ -97,7 +97,19 @@ class ASEBackend:
         task = {"calculation": calculation, "fmax": r.fmax, "max_steps": r.max_steps,
                 "optimizer": r.optimizer, "pressure_GPa": r.pressure_GPa,
                 "stage": stage, "calculator": self.name}
+        if calculation == "vc-relax":
+            task["cell_dofree"] = self._cell_dofree(ctx, stage)
         (d / "task.json").write_text(json.dumps(task, indent=1))
+
+    def _cell_dofree(self, ctx, stage: str) -> str:
+        """relax.cell_dofree, else &CELL cell_dofree of the QE input (with the
+        stage overrides), else 'all': the same cell constraints as pw.x."""
+        if self.spec.relax.cell_dofree:
+            return str(self.spec.relax.cell_dofree)
+        tpl = ctx.template.copy()
+        tpl.apply_overrides(ctx.cfg.qe_overrides(stage))
+        raw = tpl.get("CELL", "cell_dofree")
+        return fortran_to_str(str(raw)) if raw is not None else "all"
 
     # ---- reading --------------------------------------------------------- #
     @staticmethod

@@ -107,6 +107,28 @@ def _apply_constraints(atoms):
     atoms.set_constraint(cons)
 
 
+# pw.x &CELL cell_dofree -> FrechetCellFilter mask (Voigt: xx yy zz yz xz xy);
+# "volume" = isotropic (shape fixed), "all" = no restriction
+_CELL_DOFREE_MASKS = {
+    "x": [1, 0, 0, 0, 0, 0], "y": [0, 1, 0, 0, 0, 0], "z": [0, 0, 1, 0, 0, 0],
+    "xy": [1, 1, 0, 0, 0, 0], "xz": [1, 0, 1, 0, 0, 0], "yz": [0, 1, 1, 0, 0, 0],
+    "xyz": [1, 1, 1, 0, 0, 0], "2dxy": [1, 1, 0, 0, 0, 1],
+}
+
+
+def _cell_filter_kwargs(cell_dofree: str | None) -> dict:
+    """FrechetCellFilter keyword arguments for a pw.x-style ``cell_dofree``."""
+    dof = (cell_dofree or "all").strip().strip("'\"").lower()
+    if dof == "all":
+        return {}
+    if dof == "volume":
+        return {"hydrostatic_strain": True}
+    if dof in _CELL_DOFREE_MASKS:
+        return {"mask": _CELL_DOFREE_MASKS[dof]}
+    raise ValueError(f"cell_dofree = '{cell_dofree}' is not supported by the ASE vc-relax: "
+                     f"use one of all, volume, {', '.join(sorted(_CELL_DOFREE_MASKS))}")
+
+
 def _optimizer(name: str):
     import ase.optimize as opt
 
@@ -148,14 +170,19 @@ def run_task(d: Path, calc) -> dict:
         from ase.constraints import FixSymmetry
         from ase.io.trajectory import Trajectory
 
-        atoms.set_constraint(FixSymmetry(atoms))
+        # keep the fixed coordinates (qe_ifpos) set by _apply_constraints
+        atoms.set_constraint(list(atoms.constraints) + [FixSymmetry(atoms)])
         fmax = float(task.get("fmax", 1e-3))
         max_steps = int(task.get("max_steps", 2000))
         obj = atoms
         if calc_type == "vc-relax":
             from ase.filters import FrechetCellFilter
 
-            obj = FrechetCellFilter(atoms, scalar_pressure=float(task.get("pressure_GPa", 0.0)) * GPA)
+            # FixSymmetry keeps only the symmetry of the whole structure: with a
+            # defect (e.g. NV-, R3m) the cubic supercell may shear. cell_dofree
+            # restricts the cell degrees of freedom as in pw.x.
+            obj = FrechetCellFilter(atoms, scalar_pressure=float(task.get("pressure_GPa", 0.0)) * GPA,
+                                    **_cell_filter_kwargs(task.get("cell_dofree")))
         opt = _optimizer(task.get("optimizer", "BFGS"))(obj, logfile=str(d / "relax.log"))
         with Trajectory(str(traj), "a" if restarted else "w", atoms) as tr:
             opt.attach(tr)

@@ -200,3 +200,42 @@ def test_mlip_slurm_blocks(tmp_path):
     # exactly one model load per block of 7 tasks, never one per task
     assert loads(counter) == sum(-(-k // 7) for k in n.values())
     assert loads(counter) < sum(n.values()) / 3
+
+
+def test_vc_relax_cell_dofree_keeps_cubic_cell(tmp_path):
+    """NV-like defect (R3m) in a cubic diamond cell: with cell_dofree = xyz the
+    cell stays cubic, with 'all' FixSymmetry alone lets it shear along [111]."""
+    from ase.build import bulk
+    from ase.calculators.emt import EMT
+    from ase.io import read, write
+
+    from qhaflow import mlip
+
+    a = bulk("C", "diamond", a=3.567, cubic=True)
+    p = a.get_positions()
+    iv = int(np.argmin(np.linalg.norm(p - (p[0] + 3.567 / 4), axis=1)))
+    a.numbers[0] = 7
+    del a[iv]
+    a.set_array("qe_ifpos", np.ones((len(a), 3), int))
+
+    angles = {}
+    for dof in ("all", "xyz"):
+        d = tmp_path / dof
+        d.mkdir()
+        write(d / "input.extxyz", a, format="extxyz")
+        (d / "task.json").write_text(json.dumps(
+            {"calculation": "vc-relax", "fmax": 1e-2, "max_steps": 500, "cell_dofree": dof}))
+        mlip.run_task(d, EMT())
+        angles[dof] = read(d / "result.extxyz").cell.cellpar()[3:]
+    assert np.allclose(angles["xyz"], 90.0, atol=1e-6)
+    assert not np.allclose(angles["all"], 90.0, atol=1e-2)
+
+
+def test_cell_filter_kwargs():
+    from qhaflow.mlip import _cell_filter_kwargs
+
+    assert _cell_filter_kwargs(None) == {}
+    assert _cell_filter_kwargs("'xyz'") == {"mask": [1, 1, 1, 0, 0, 0]}
+    assert _cell_filter_kwargs("volume") == {"hydrostatic_strain": True}
+    with pytest.raises(ValueError):
+        _cell_filter_kwargs("shape")
