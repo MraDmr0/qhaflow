@@ -53,21 +53,13 @@ GPA = 1.0 / 160.21766208          # 1 GPa in eV/A^3
 PRESETS = {
     "upet": (("upet.calculator", "upet.ase"), "UPETCalculator", {}),
     "metatomic": ("metatomic_ase", "MetatomicCalculator", {}),
-    "pet-mad": ("pet_mad.calculator", "PETMADCalculator", {}),
-    "mace-mp": ("mace.calculators", "mace_mp", {}),
-    "mace-off": ("mace.calculators", "mace_off", {}),
-    "mace": ("mace.calculators", "MACECalculator", {}),
-    "sevennet": ("sevenn.calculator", "SevenNetCalculator", {}),
-    "orb": ("orb_models.forcefield.calculator", "ORBCalculator", {}),
-    "emt": ("ase.calculators.emt", "EMT", {}),
 }
 
 
 def make_calculator(name: str, /, **kwargs):
     """Return an ASE calculator.
 
-    ``name`` is either a preset name (see ``PRESETS``: upet, pet-mad, mace-mp,
-    mace-off, mace, sevennet, orb, emt) or ``"package.module:callable"``,
+    ``name`` is either a preset name (see ``PRESETS``: upet, metatomic) or ``"package.module:callable"``,
     any class or function returning an ASE calculator. ``kwargs`` are passed
     to it unchanged, e.g. ``make_calculator("upet", model="pet-omat-l",
     device="cuda")``.
