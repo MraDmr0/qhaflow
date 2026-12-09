@@ -17,8 +17,8 @@ It was written to compute temperature-dependent properties of point defects (e.g
 - **One command, no babysitting.** `qhaflow run` submits each stage as SLURM job arrays plus a light *driver* job (`afterany`) that collects results and moves on. No process sits waiting for the queue.
 - **Robust to failures.** Failed tasks are resubmitted automatically. Interrupted relaxations restart from their last geometry. A failed observable does not redo a converged SCF. A rejected `sbatch` consumes no retries.
 - **Automatic quality checks.** The workflow stops on imaginary modes, on acoustic modes that are not ~0 at Γ, on an E(V) minimum at the edge of the grid, and when V(T) gets too close to the edges of the volume grid.
-- **Quantum or classical harmonic sampling.**
-  - A native numpy sampler with antithetic (±u) pairs. It is validated against phonopy's thermal displacements.
+- **Quantum harmonic sampling.**
+  - A native numpy sampler with antithetic (±u) pairs. It is validated against phonopy's thermal displacements but never tested!
   - An optional python-sscha backend (antithetic pairs via `evenodd`).
   - Pairs are detected from the displacements; standard errors are computed on pair means, and bootstrap errors are given for D and E of a 3×3 tensor.
 - **Clean pw.x I/O.**
