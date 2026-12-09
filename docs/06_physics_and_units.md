@@ -52,7 +52,7 @@ With `antithetic: true` (default), configurations are generated in +u and −u p
 
 ### sscha backend
 
-`backend: sscha` reproduces the original procedure (`GenerateEnsemble.py`):
+`backend: sscha`:
 
 1. `dynmat_gamma_from_phonopy.dat` is written from the force constants (a port of `matdyn.py`);
 2. cellconstructor reads it, symmetrises it and applies `ForcePositiveDefinite`;
