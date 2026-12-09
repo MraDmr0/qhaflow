@@ -85,7 +85,7 @@ class TemperaturesConfig:
 
 @dataclass
 class EnsembleConfig:
-    backend: str = "native"           # 'native' or 'sscha'
+    backend: str = "sscha"           # 'native' or 'sscha'
     n_configs: int = 100
     n_ensembles: int = 1
     antithetic: bool = True           # +u/-u pairs (variance reduction)
