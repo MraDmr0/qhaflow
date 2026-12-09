@@ -20,6 +20,7 @@ sscha.Ensemble from the QE-like dynmat file) and is kept for comparison.
 
 from __future__ import annotations
 
+import warnings
 import json
 from pathlib import Path
 
@@ -67,6 +68,7 @@ def sample_displacements(fc: np.ndarray, masses: np.ndarray, temperature: float,
                          n_configs: int, rng: np.random.Generator, classical=False,
                          antithetic=True, n_translations=3, imaginary="error"):
     """Return (u, info) with u of shape (n_configs, N, 3) in Angstrom."""
+    warnings.warn("The native backend was never tested: use with care or switch to the sscha backend!")
     omega2, evecs = supercell_gamma_modes(fc, masses)
     sigma, sampled, info = mode_sigmas(omega2, temperature, classical, n_translations, imaginary)
     n_draw = n_configs // 2 if antithetic else n_configs
