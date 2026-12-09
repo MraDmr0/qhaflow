@@ -52,6 +52,7 @@ GPA = 1.0 / 160.21766208          # 1 GPa in eV/A^3
 # candidates are tried in order (the import path changed between package versions)
 PRESETS = {
     "upet": (("upet.calculator", "upet.ase"), "UPETCalculator", {}),
+    "metatomic": ("metatomic.calculator", "MetatomicCalculator", {}),
     "pet-mad": ("pet_mad.calculator", "PETMADCalculator", {}),
     "mace-mp": ("mace.calculators", "mace_mp", {}),
     "mace-off": ("mace.calculators", "mace_off", {}),
