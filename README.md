@@ -29,7 +29,7 @@ It was written to compute temperature-dependent properties of point defects (e.g
 - **Separate environments.** phonopy, sscha/cellconstructor and the observable code (e.g. pyzfs) can each live in their own conda environment.
 - **Restart from anywhere.** `--from STAGE` adopts results already on disk, including outputs of plain QE runs and of earlier script-based workflows.
 - **Selective cleanup.** Wavefunctions are deleted after each task, while chosen files (e.g. `*.xml`) are kept.
-- **Machine-learned potentials.** Any stage can use an ASE calculator (PET-MAD/PET-OMat via upet, MACE, SevenNet, ORB, or your own factory) in its own Python environment. One worker loads the model once per job and computes a whole block of tasks; vc-relax uses the model stress. A typical setup: MLIP for structures and phonons, DFT only for the ensemble observable.
+- **Machine-learned potentials.** Any stage can use an ASE calculator (PET-MAD/PET-OMat via upet, metatomic, or your own factory) in its own Python environment. One worker loads the model once per job and computes a whole block of tasks; vc-relax uses the model stress. A typical setup: MLIP for structures and phonons, DFT only for the ensemble observable.
 
 ## Installation
 
