@@ -50,7 +50,7 @@ calculators:
     model: upet
     # compute nodes have no internet: give the local checkpoint
     kwargs: {model: pet-omat-l, device: cuda,
-             checkpoint_path: /leonardo_work/IscrB_ML-DEFQT/mdimare0/Codes/models/pet-omat-l-v1.0.0.ckpt}
+             checkpoint_path: pet-omat-l-v1.0.0.ckpt}
     environment: upet
     profile: gpu
     tasks_per_job: 0              # all tasks of a stage in one GPU job
