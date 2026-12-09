@@ -157,7 +157,7 @@ The state points are all combinations of `temperatures.values` and `qha.pressure
 
 | key | default | description |
 |---|---|---|
-| `backend` | `native` | `native` (numpy, see [06_physics_and_units.md](06_physics_and_units.md)) or `sscha` |
+| `backend` | `sscha` | `sscha` or `native` (not tested!) |
 | `n_configs` | `100` | configurations per ensemble; must be even if `antithetic` |
 | `n_ensembles` | `1` | independent ensembles per state point |
 | `antithetic` | `true` | configurations in +u/−u pairs (with `sscha`, passed as `evenodd` to `Ensemble.generate`) |
