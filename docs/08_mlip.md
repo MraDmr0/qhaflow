@@ -64,16 +64,11 @@ The calculator `qe` always exists. `stage_calculators` maps stage names (or `def
 
 ### Presets
 
-The following interfaces are implemented, however only upet has been tested.
-
 | preset | calculator |
 |---|---|
 | `upet` | `UPETCalculator` from `upet.calculator` or `upet.ase` (whichever the installed version has): PET-MAD, PET-OMat, PET-OAM, ... |
-| `pet-mad` | `pet_mad.calculator.PETMADCalculator` (older package) |
-| `mace-mp`, `mace-off`, `mace` | `mace.calculators.mace_mp`, `mace_off`, `MACECalculator` |
-| `sevennet` | `sevenn.calculator.SevenNetCalculator` |
-| `orb` | `orb_models.forcefield.calculator.ORBCalculator` |
-| `emt` | `ase.calculators.emt.EMT` (for tests) |
+| `metatomic` | `metatomic_ase.MetatomicCalculator` |
+
 
 Anything else: `model: "my_package.my_module:build"`, where `build(**kwargs)` returns an ASE calculator. This is also the way to set charge, spin or any model-specific option.
 
